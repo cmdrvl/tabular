@@ -6,8 +6,10 @@
 //! diffed against `shape`; see the README for what is and is not verified.
 
 use std::collections::BTreeMap;
+#[cfg(feature = "native")]
 use std::fs::File;
 use std::io::{BufRead, BufReader, Cursor, Read, Seek, SeekFrom};
+#[cfg(feature = "native")]
 use std::path::Path;
 
 use crate::detect::check_text_sample;
@@ -44,6 +46,7 @@ struct Probe {
     projection: Vec<Vec<u8>>,
 }
 
+#[cfg(feature = "native")]
 pub(crate) fn open(path: &Path, format: Format, opts: &CsvOptions) -> Result<Opened, Refusal> {
     let mut file = File::open(path).map_err(|e| Refusal::io(&e))?;
     let file_len = file.metadata().map_err(|e| Refusal::io(&e))?.len();
@@ -208,6 +211,7 @@ pub(crate) fn open_bytes(
 /// Open the body at `offset`, read the header and probe the first data record (a parse
 /// error there is reported now, so the escape fallback can react), and return the headers
 /// plus a lazy stream that starts with that first record.
+#[cfg(feature = "native")]
 fn start(
     path: &Path,
     offset: u64,
@@ -327,6 +331,7 @@ fn sep_directive(sample: &[u8]) -> Option<Sep> {
     })
 }
 
+#[cfg(feature = "native")]
 fn read_sample(file: &mut File, offset: u64) -> Result<Vec<u8>, Refusal> {
     file.seek(SeekFrom::Start(offset))
         .map_err(|e| Refusal::io(&e))?;
@@ -371,6 +376,7 @@ fn csv_refusal(error: &csv::Error) -> Refusal {
 /// not yield a dialect and the file is longer, score the first records of the WHOLE file
 /// instead. Only the first 200 records are ever parsed, so the fallback streams the file
 /// rather than loading it.
+#[cfg(feature = "native")]
 fn detect_dialect(
     path: &Path,
     sample: &[u8],

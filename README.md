@@ -58,11 +58,14 @@ the first `Err`:
   ambiguous or unknown sheet, `max_bytes`, `max_uncompressed_bytes`, a Parquet
   footer row count over `max_rows`, and anything wrong with the first data row.
 
-The default `preserve-order` feature turns on `serde_json/preserve_order`, which
-changes JSON key order everywhere in the consuming binary. The reader does not
-need it. A consumer that must keep `serde_json`'s sorted keys depends with
-`default-features = false` and adds `features = ["zstd"]` if it reads zstd
-Parquet.
+The default `native` feature exposes the filesystem-backed `open(Path)` API and
+keeps the existing default build unchanged. Disable default features for a
+filesystem-free kernel: `open_bytes` remains available, while `open(Path)` is
+intentionally not compiled. A native consumer that disables defaults but needs
+path-based input must opt back in with `features = ["native"]` (and add `zstd`
+if it reads zstd Parquet). The default `preserve-order` feature turns on
+`serde_json/preserve_order`, which changes JSON key order everywhere in the
+consuming binary; this crate does not need it.
 
 JSONL takes two passes. Its headers are the union of keys in first-seen order, so
 pass 1 (inside `open`) parses every line to collect them in O(columns) memory, which

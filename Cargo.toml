@@ -8,7 +8,10 @@ license = "MIT"
 publish = false
 
 [features]
-default = ["zstd", "preserve-order"]
+default = ["native", "zstd", "preserve-order"]
+# Path-based opening and filesystem-backed readers. Disable for a pure bytes-only
+# kernel such as wasm; `open_bytes` remains available without it.
+native = []
 # Parquet zstd codec. Pulls a C dependency (zstd-sys); disable for pure-Rust builds.
 zstd = ["parquet/zstd"]
 # Turns on `serde_json/preserve_order` for the whole build, which also changes the

@@ -26,6 +26,7 @@ mod refusal;
 mod temporal;
 mod xlsx_reader;
 
+#[cfg(feature = "native")]
 use std::path::Path;
 
 pub use cell::{Cell, CellClass};
@@ -185,6 +186,7 @@ impl Table {
 
 /// Open `path` as a table. Pure function of the file bytes and `opts`: no files
 /// written, no temp files, no cache, no network, no environment reads.
+#[cfg(feature = "native")]
 pub fn open(path: &Path, opts: &OpenOptions) -> Result<Table, Refusal> {
     let size = std::fs::metadata(path).map_err(|e| Refusal::io(&e))?.len();
     if let Some(max) = opts.max_bytes

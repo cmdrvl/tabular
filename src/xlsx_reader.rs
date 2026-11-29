@@ -4,14 +4,22 @@
 //! whole sheet (O(sheet) memory). Datetimes render as canonical dates and naive
 //! timestamps (`temporal.rs`); durations and error cells refuse.
 
+#[cfg(feature = "native")]
 use std::fs::File;
-use std::io::{BufReader, Cursor, Read, Seek};
+#[cfg(feature = "native")]
+use std::io::BufReader;
+use std::io::{Cursor, Read, Seek};
+#[cfg(feature = "native")]
 use std::path::Path;
 
-use calamine::{Data, Reader, Xls, Xlsx, open_workbook, open_workbook_from_rs};
+#[cfg(feature = "native")]
+use calamine::open_workbook;
+use calamine::{Data, Reader, Xls, Xlsx, open_workbook_from_rs};
 
 use crate::cell::canon_f64;
-use crate::detect::{Magic, sniff, sniff_bytes};
+#[cfg(feature = "native")]
+use crate::detect::sniff;
+use crate::detect::{Magic, sniff_bytes};
 use crate::refusal::{Refusal, RefusalCode};
 use crate::temporal::{excel_text, excel_time_text, iso_datetime_text};
 use crate::{Cell, Opened, Row, SheetSel, missing_headers};
@@ -20,6 +28,7 @@ fn parse_refusal() -> Refusal {
     Refusal::new(RefusalCode::EXlsxParse, "not a readable workbook")
 }
 
+#[cfg(feature = "native")]
 pub(crate) fn open(
     path: &Path,
     sheet: Option<&SheetSel>,
@@ -87,6 +96,7 @@ fn too_large(max: u64) -> Refusal {
 /// reads anything. Headers cannot be used to smuggle extra output: the `zip` crate
 /// (9.x) stops an entry at its declared size and errors, which refuses as
 /// `E_XLSX_PARSE` (see the `zip_bomb_lying.xlsx` fixture).
+#[cfg(feature = "native")]
 fn guard_uncompressed(path: &Path, max: u64) -> Result<(), Refusal> {
     let file = File::open(path).map_err(|e| Refusal::io(&e))?;
     let mut archive = zip::ZipArchive::new(BufReader::new(file)).map_err(|_| parse_refusal())?;
@@ -116,6 +126,7 @@ fn guard_uncompressed_bytes(bytes: &[u8], max: u64) -> Result<(), Refusal> {
 
 /// An encrypted `.xlsx` is an OLE file whose directory has an `EncryptedPackage`
 /// stream. Directory names are UTF-16LE, so search for that byte pattern.
+#[cfg(feature = "native")]
 fn contains_encrypted_package(path: &Path) -> Result<bool, Refusal> {
     let needle: Vec<u8> = "EncryptedPackage"
         .encode_utf16()

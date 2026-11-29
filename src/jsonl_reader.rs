@@ -4,8 +4,12 @@
 //! rendered as exact semantic bytes for the shared key/cell API.
 
 use std::collections::BTreeMap;
+#[cfg(feature = "native")]
 use std::fs::File;
-use std::io::{BufRead, BufReader, Cursor, Read};
+#[cfg(feature = "native")]
+use std::io::Read;
+use std::io::{BufRead, BufReader, Cursor};
+#[cfg(feature = "native")]
 use std::path::Path;
 
 use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
@@ -22,6 +26,7 @@ use crate::{Cell, Opened, Row, missing_headers};
 /// refuses before any row is produced. Pass 2 (the row stream) re-reads the file
 /// and yields one padded row per object; per-value refusals (a nested value, a
 /// non-finite number) surface there, after the earlier rows.
+#[cfg(feature = "native")]
 pub(crate) fn open(path: &Path) -> Result<Opened, Refusal> {
     let bom = {
         let mut head = Vec::new();

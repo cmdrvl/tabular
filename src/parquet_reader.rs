@@ -8,7 +8,9 @@
 //! timestamps, so a nanosecond or non-UTC (naive) timestamp would otherwise
 //! surface as a bare integer and render as a number, silently.
 
+#[cfg(feature = "native")]
 use std::fs::File;
+#[cfg(feature = "native")]
 use std::path::Path;
 
 use bytes::Bytes;
@@ -55,6 +57,7 @@ fn spec_of(field: &parquet::schema::types::Type) -> ColSpec {
     }
 }
 
+#[cfg(feature = "native")]
 pub(crate) fn open(path: &Path, max_rows: Option<u64>) -> Result<Opened, Refusal> {
     let file = File::open(path).map_err(|e| Refusal::io(&e))?;
     let reader = SerializedFileReader::new(file)

@@ -1,6 +1,8 @@
 //! Format resolution (extension, then magic bytes) and text-encoding checks.
 
+#[cfg(feature = "native")]
 use std::fs::File;
+#[cfg(feature = "native")]
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
@@ -37,6 +39,7 @@ pub(crate) fn format_from_extension(extension: &str) -> Option<Format> {
     }
 }
 
+#[cfg(feature = "native")]
 pub(crate) fn sniff(path: &Path) -> Result<Magic, Refusal> {
     let mut file = File::open(path).map_err(|e| Refusal::io(&e))?;
     let len = file.metadata().map_err(|e| Refusal::io(&e))?.len();
@@ -60,6 +63,7 @@ pub(crate) fn sniff(path: &Path) -> Result<Magic, Refusal> {
     Ok(Magic::Text)
 }
 
+#[cfg(feature = "native")]
 fn read_up_to(file: &mut File, buf: &mut [u8]) -> std::io::Result<usize> {
     let mut total = 0;
     while total < buf.len() {
@@ -74,6 +78,7 @@ fn read_up_to(file: &mut File, buf: &mut [u8]) -> std::io::Result<usize> {
 
 /// Resolve the format from an explicit override or the extension, then require
 /// the magic bytes to agree.
+#[cfg(feature = "native")]
 pub(crate) fn resolve(path: &Path, requested: Option<Format>) -> Result<Format, Refusal> {
     let extension = path
         .extension()
