@@ -215,3 +215,7 @@ temporal and decimal fixtures and their expected text come from
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+---
+
+*Part of the open-source [CMD+RVL](https://cmdrvl.com) verification spine ([interactive CLI demos](https://cmdrvl.com/tools/) · [hosted MCP servers](https://cmdrvl.com/mcp-servers/)).*
